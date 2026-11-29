@@ -1,6 +1,7 @@
 {
     "name": "cloudtak-plugin-measure",
-    "version": "0.2.1",
+    "version": "0.2.3",
+    "homepage": "https://github.com/clptak/cloudtak-plugin-measure",
     "cloudtak": {
         "name": "Measure"
     },

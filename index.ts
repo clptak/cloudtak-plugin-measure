@@ -10,6 +10,7 @@
 
 import type { App } from 'vue';
 import { watch } from 'vue';
+import { IconRulerMeasure } from '@tabler/icons-vue';
 import type { PluginAPI, PluginInstance } from '../../plugin.ts';
 
 import MeasureDraw from './lib/measure-draw.ts';
@@ -23,6 +24,7 @@ import MeasurePane from './components/MeasurePane.vue';
 import MeasureActions from './components/MeasureActions.vue';
 
 const FLOAT_UID = 'measure';
+const CONTROL_KEY = 'measure';
 
 export default class MeasurePlugin implements PluginInstance {
     api: PluginAPI;
@@ -46,6 +48,11 @@ export default class MeasurePlugin implements PluginInstance {
         } catch {
             return window.matchMedia('(max-width: 576px), (max-height: 576px)').matches;
         }
+    }
+
+    /** Missing on CloudTAK older than 14.5.1, including older phone apps */
+    private mapControls(): PluginAPI['controls'] | undefined {
+        return this.api.controls as PluginAPI['controls'] | undefined;
     }
 
     static async install(
@@ -105,11 +112,24 @@ export default class MeasurePlugin implements PluginInstance {
             }
         });
 
+        // CloudTAK 14.5.1+ draws the button itself. Older versions have no
+        // controls API, so there MeasureToggle places one by hand.
+        const controls = this.mapControls();
+        controls?.add({
+            key: CONTROL_KEY,
+            order: 1000,
+            icon: IconRulerMeasure,
+            title: () => state.active.value ? 'Close Measure Tool' : 'Measure Distance',
+            active: () => state.active.value,
+            onClick: state.toggle,
+        });
+
         // Not a bottom-bar item: PluginPane stays 50px tall for every
-        // registered key, and the ruler is teleported out of that slot.
+        // registered key. The toggle also closes the ruler when core draws or
+        // hides the map controls, so it is mounted on every version.
         attachMeasureChrome({
             bottomBar: this.api.bottomBar,
-            mountToggle: mountMeasureToggle,
+            mountToggle: () => mountMeasureToggle(Boolean(controls)),
         });
     }
 
@@ -122,6 +142,8 @@ export default class MeasurePlugin implements PluginInstance {
         this.stopMobileWatch = undefined;
 
         unmountMeasureSheet();
+
+        this.mapControls()?.remove(CONTROL_KEY);
 
         detachMeasureChrome({
             bottomBar: this.api.bottomBar,

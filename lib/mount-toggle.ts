@@ -6,8 +6,11 @@ const ROOT_ID = 'measure-toggle-root';
 let toggleApp: App | null = null;
 let toggleEl: HTMLElement | null = null;
 
-/** Host node only. MeasureToggle teleports the ruler button to <body>. */
-export function mountMeasureToggle(): void {
+/**
+ * Host node only. Unless CloudTAK draws the button (`native`), MeasureToggle
+ * teleports it to <body>.
+ */
+export function mountMeasureToggle(native = false): void {
     if (toggleApp) return;
 
     const el = document.createElement('div');
@@ -16,7 +19,7 @@ export function mountMeasureToggle(): void {
     document.body.appendChild(el);
     toggleEl = el;
 
-    toggleApp = createApp(MeasureToggle);
+    toggleApp = createApp(MeasureToggle, { native });
     toggleApp.mount(el);
 }
 

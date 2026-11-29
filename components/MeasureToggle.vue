@@ -1,7 +1,8 @@
 <template>
     <!--
         Mounted by the plugin (not api.bottomBar). Renders nothing in its host
-        node. The button is teleported to <body> and anchored directly beneath
+        node. With `native` set, CloudTAK 14.5.1+ draws the button and this
+        component only watches for the controls being hidden. Otherwise the button is teleported to <body> and anchored directly beneath
         the left-margin map controls stack (Map.vue:120), which has no plugin
         hook of its own. A bottom-bar registration would open PluginPane as an
         empty 50px strip, because this template leaves that slot vacant.
@@ -14,7 +15,7 @@
     -->
     <Teleport to='body'>
         <div
-            v-if='anchor'
+            v-if='!native && anchor'
             class='measure-toggle-shell cloudtak-ctrl-group cloudtak-panel'
             :style='{ top: `${anchor.top}px`, left: `${anchor.left}px` }'
         >
@@ -40,6 +41,8 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { IconRulerMeasure } from '@tabler/icons-vue';
 import { active, toggle, close, coreDrawActive } from '../lib/state.ts';
+
+defineProps<{ native?: boolean }>();
 
 /** Gap between the core control stack and our button */
 const GAP = 8;
